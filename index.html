@@ -343,7 +343,7 @@ function buildFloor(plan, aside) {
   };
   img.src = plan.tex;
   if (!aside) { floorMatPlain = mp; floorMatScheme = ms; }
-  const m = new THREE.Mesh(geo, state.scheme ? ms : mp);
+  const m = new THREE.Mesh(geo, (state.scheme && !aside) ? ms : mp); // нижний этаж под вторым светом — без чертежа на полу
   m.receiveShadow = true; m.position.y = 0.001;
   return m;
 }
