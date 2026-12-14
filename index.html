@@ -458,6 +458,69 @@ const B = {
     g.add(b, cyl(0.15, 0.01, M.tray, x, 0.985, z));
     return g;
   },
+  sculpt(f) { // арт-объект на постаменте + акцентный свет с потолка
+    const g = new THREE.Group(), [x, z] = f.p, top = f.top || 0.9;
+    const bronze = std(0xa8743f, 0.32, { metalness: 0.75 });
+    const k = new THREE.Mesh(new THREE.TorusKnotGeometry(0.11, 0.032, 160, 20, 2, 3), bronze);
+    k.position.set(x, top + 0.24, z); k.rotation.set(0.35, 0.6, 0.15); k.castShadow = true; g.add(k);
+    g.add(box(0.06, 0.08, 0.06, std(0x1d1d1d, 0.5), x, top + 0.04, z));                      // шток
+    g.add(box(0.2, 0.02, 0.2, std(0x1d1d1d, 0.5), x, top + 0.01, z));                        // подставка
+    const spot = cyl(0.045, 0.06, std(0x1b1b1b, 0.4), x, WALL_H - 0.03, z, 24); g.add(spot); // точечный светильник
+    g.add(cyl(0.03, 0.005, new THREE.MeshBasicMaterial({ color: 0xfff1d6 }), x, WALL_H - 0.062, z, 24));
+    const beamH = WALL_H - 0.06 - top;                                                       // мягкий луч света
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.26, beamH, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+    beam.position.set(x, top + beamH / 2, z); g.add(beam);
+    const l = new THREE.SpotLight(0xffd9a0, 6, 3.5, 0.45, 0.6, 1.2); l.position.set(x, WALL_H - 0.08, z); l.target.position.set(x, top, z); g.add(l, l.target);
+    return g;
+  },
+  shelf(f) { // открытый стеллаж с книгами и декором
+    const { cx, cz, w, d } = rectInfo(f.r), g = new THREE.Group(), h = f.h || 1.6, m = M[f.c] || M.wood;
+    const along = w >= d, L = along ? w : d, D = along ? d : w, n = f.n_sh || 5, t = 0.025;
+    const P = (u, y, v, bw, bh, bd, mat) => { const b = along ? box(bw, bh, bd, mat, cx + u, y, cz + v) : box(bd, bh, bw, mat, cx + v, y, cz + u); g.add(b); return b; };
+    P(0, h / 2, -D / 2 + 0.01, L, h, 0.02, m);                                               // задняя стенка
+    const cols = Math.max(2, Math.round(L / 0.7));
+    for (let i = 0; i <= cols; i++) P(-L / 2 + t / 2 + i * (L - t) / cols, h / 2, 0, t, h, D, m);
+    const sh = (h - t) / n;
+    for (let j = 0; j <= n; j++) P(0, t / 2 + j * sh, 0, L, t, D, m);
+    const pal = [0x2f3e46, 0x8c5a3c, 0xd9c7a7, 0x4a5d4f, 0x9b2f2f, 0xe8e2d6, 0x3b3b3b, 0xb38b59, 0x5a6f8a];
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const cw = (L - t) / cols;
+    for (let j = 0; j < n; j++) for (let i = 0; i < cols; i++) {
+      const y0 = t + j * sh, u0 = -L / 2 + t + i * cw, kind = (i + j * 2) % 4;
+      if (kind === 3) { // ваза / шкатулка
+        const vm = std([0xe9e4da, 0x2b2b2b, 0xb7a58a][(i + j) % 3], 0.35);
+        if ((i + j) % 2) { const v = along ? cyl(0.06, 0.2, vm, 0, 0, 0, 24) : cyl(0.06, 0.2, vm, 0, 0, 0, 24); g.add(v); if (along) v.position.set(cx + u0 + cw / 2, y0 + 0.1, cz); else v.position.set(cx, y0 + 0.1, cz + u0 + cw / 2); }
+        else P(u0 + cw / 2, y0 + 0.05, 0, 0.22, 0.1, Math.min(0.2, D - 0.06), vm);
+        continue;
+      }
+      let u = u0 + 0.03; const end = u0 + cw - (kind === 2 ? cw * 0.45 : 0.04);
+      while (u < end) { // книги
+        const bw = 0.025 + rnd() * 0.03, bh = Math.min(sh - 0.05, 0.2 + rnd() * 0.1);
+        P(u + bw / 2, y0 + bh / 2, 0.01, bw, bh, Math.min(0.22, D - 0.06), std(pal[Math.floor(rnd() * pal.length)], 0.7)); u += bw + 0.002;
+      }
+    }
+    return g;
+  },
+  rain(f) { // тропический душ с потолка + термостат
+    const g = new THREE.Group(), [x, z] = f.p, chrome = std(0xc9cdd1, 0.25, { metalness: 0.6 });
+    g.add(cyl(0.012, 0.45, chrome, x, WALL_H - 0.225, z, 12), box(0.3, 0.012, 0.3, chrome, x, WALL_H - 0.45, z));
+    if (f.w) g.add(box(0.09, 0.16, 0.03, chrome, f.w[0], 1.1, f.w[1]));
+    return g;
+  },
+  coat(f) { // верхняя одежда на крючках
+    const g = new THREE.Group(), [x, z] = f.p, m = std(f.col || 0x6b5d4f, 0.85);
+    const c = box(0.42, 0.95, 0.12, m, 0, 1.2, 0); c.rotation.z = (f.tilt || 0); g.add(c);
+    g.add(box(0.36, 0.06, 0.14, m, 0, 1.66, 0));
+    g.position.set(x, 0, z); g.rotation.y = (f.rot || 0) * Math.PI / 180; return g;
+  },
+  lamp(f) { // настольная лампа
+    const g = new THREE.Group(), [x, z] = f.p, e = f.e || 0.5;
+    g.add(cyl(0.06, 0.03, std(0x2a2a2a, 0.4), x, e + 0.015, z, 20), cyl(0.01, 0.32, std(0x2a2a2a, 0.4), x, e + 0.18, z, 10));
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.18, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3e6cf, emissive: 0xffd9a0, emissiveIntensity: 0.55, side: THREE.DoubleSide, roughness: 0.8 }));
+    sh.position.set(x, e + 0.38, z); g.add(sh);
+    return g;
+  },
   appl(f) { // встроенная техника в колонне: духовой шкаф / СВЧ, фасад смотрит в +z (rot — поворот)
     const g = new THREE.Group(), w = f.w, h = f.h;
     const steel = std(0xbfc3c6, 0.32, { metalness: 0.55 }), glass = std(0x15171a, 0.12, { metalness: 0.2 });
