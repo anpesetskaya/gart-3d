@@ -357,7 +357,7 @@ const B = {
       g.add(box(w, f.h - 0.04, d - 0.02, mat, cx, (f.h - 0.04) / 2, cz));
       g.add(box(w, 0.04, d, M.top, cx, f.h - 0.02, cz));
     } else g.add(box(w, f.h, d, mat, cx, f.e + f.h / 2, cz));
-    if (f.front) addFronts(g, f, cx, cz, w, d);
+    if (f.front && f.front !== 'none') addFronts(g, f, cx, cz, w, d);
     return g;
   },
   bed(f) {
