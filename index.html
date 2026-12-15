@@ -168,7 +168,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
-const WALL_H = 2.7, CUT_H = 1.2;
+let WALL_H = 2.7; const CUT_H = 1.2; // высота стен задаётся планировкой (plan.wallH), по умолчанию 2,7 м
 const BASE = {
   wall: new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.95 }),
   wallTop: new THREE.MeshStandardMaterial({ color: 0x3b3a37, roughness: 1 }),
@@ -911,7 +911,7 @@ function load(plan) {
     };
     img.src = plan.style.walls; return;
   }
-  current = plan;
+  current = plan; WALL_H = plan.wallH || 2.7;
   M = plan.style ? Object.assign({}, BASE, DARK) : BASE;
   state.scheme = !plan.style;
   document.querySelector('.row[data-t="scheme"]').classList.toggle('on', state.scheme);
