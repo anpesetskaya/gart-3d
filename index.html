@@ -798,9 +798,9 @@ const B = {
 // ---------- вечернее освещение ----------
 let nightGroup = null, belowNight = null; const dayLook = {};
 function inPoly(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
-const NIGHT_ON = new URLSearchParams(location.search).has('night'); // вечернее освещение скрыто; показать: добавить &night к ссылке
+// вечернее освещение: кнопка «Вечер» видна на планировках, где есть светильники
 function hasDesignedLight(plan) {
-  if (!NIGHT_ON) return false; // есть ли в планировке светильники: потолочные по комнатам, подвес, люстры, акцентный свет
+  // есть ли в планировке светильники: потолочные по комнатам, подвес, люстры, акцентный свет
   const L = p => p && ((p.lights && p.lights.length) || (p.furniture || []).some(f => ['pend', 'chand', 'sculpt'].includes(f.t)));
   return L(plan) || (plan && plan.below && L(PLANS.find(p => p.id === plan.below.id)));
 }
